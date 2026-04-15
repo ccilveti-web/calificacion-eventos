@@ -9,164 +9,471 @@
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
-  :root {
-    --navy: #0D1B3E; --navy-mid: #1A2441; --blue: #1A56DB; --blue-light: #2F4DAA;
-    --yellow: #F9B82C; --yellow-alt: #F5A623; --white: #ffffff;
-    --gray-50: #F7F8FA; --gray-100: #EEF0F4; --gray-200: #D8DCE6;
-    --gray-400: #9AA3B8; --gray-600: #5C6478; --gray-800: #2E3347;
-    --green: #1D9E75; --green-bg: #E6F7F2; --green-text: #0F6E56;
-    --red-bg: #FDECEC; --red-text: #A32D2D;
-    --blue-bg: #EBF1FD; --blue-text: #1A56DB;
-    --amber-bg: #FEF5E4; --amber-text: #854F0B;
-    --shadow-sm: 0 1px 3px rgba(13,27,62,0.08); --shadow-md: 0 4px 16px rgba(13,27,62,0.10);
-    --radius: 8px; --radius-lg: 12px;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Source Sans 3', sans-serif; background: var(--gray-50); color: var(--gray-800); min-height: 100vh; font-size: 15px; line-height: 1.5; }
-  .header { background: var(--navy); padding: 0 24px; display: flex; align-items: center; height: 56px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
-  .header-logo { display: flex; align-items: center; gap: 12px; }
-  .logo-mark { width: 28px; height: 28px; background: var(--yellow); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--navy); letter-spacing: -0.5px; flex-shrink: 0; }
-  .header-title { font-size: 15px; font-weight: 600; color: var(--white); letter-spacing: 0.01em; }
-  .header-sub { font-size: 12px; color: rgba(255,255,255,0.5); margin-left: 4px; }
-  .header-sep { color: rgba(255,255,255,0.2); margin: 0 10px; font-size: 18px; line-height: 1; }
-  .header-badge { margin-left: auto; background: rgba(249,184,44,0.15); color: var(--yellow); font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; border: 1px solid rgba(249,184,44,0.3); letter-spacing: 0.04em; text-transform: uppercase; }
-  .container { max-width: 900px; margin: 0 auto; padding: 28px 20px 60px; }
-  .tab-bar { display: flex; background: var(--white); border-radius: var(--radius-lg); padding: 4px; gap: 2px; margin-bottom: 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--gray-100); }
-  .tab { flex: 1; padding: 8px 12px; border: none; background: transparent; border-radius: var(--radius); font-family: 'Source Sans 3', sans-serif; font-size: 14px; font-weight: 500; color: var(--gray-600); cursor: pointer; transition: all 0.15s; text-align: center; }
-  .tab:hover { background: var(--gray-50); color: var(--gray-800); }
-  .tab.active { background: var(--navy); color: var(--white); box-shadow: var(--shadow-sm); }
-  .card { background: var(--white); border-radius: var(--radius-lg); border: 1px solid var(--gray-100); box-shadow: var(--shadow-sm); padding: 20px; margin-bottom: 16px; }
-  .card-title { font-size: 13px; font-weight: 600; color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
-  .card-title::before { content: ''; display: inline-block; width: 3px; height: 14px; background: var(--yellow); border-radius: 2px; }
-  .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
-  .metric-card { background: var(--white); border-radius: var(--radius-lg); border: 1px solid var(--gray-100); padding: 16px; box-shadow: var(--shadow-sm); }
-  .metric-card.highlight { background: var(--navy); border-color: var(--navy); }
-  .metric-label { font-size: 12px; color: var(--gray-400); font-weight: 500; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
-  .metric-card.highlight .metric-label { color: rgba(255,255,255,0.55); }
-  .metric-value { font-size: 26px; font-weight: 700; color: var(--navy); line-height: 1; }
-  .metric-card.highlight .metric-value { color: var(--yellow); }
-  .metric-sub { font-size: 11px; color: var(--gray-400); margin-top: 4px; }
-  .metric-card.highlight .metric-sub { color: rgba(255,255,255,0.4); }
-  .roi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .roi-card { background: var(--gray-50); border: 1px solid var(--gray-100); border-radius: var(--radius); padding: 12px 14px; text-align: center; }
-  .roi-val { font-size: 16px; font-weight: 700; color: var(--blue); }
-  .roi-val.green { color: var(--green); }
-  .roi-lbl { font-size: 11px; color: var(--gray-400); margin-top: 3px; line-height: 1.3; }
-  .form-section { padding: 18px 0; border-top: 1px solid var(--gray-100); }
-  .form-section:first-child { border-top: none; padding-top: 0; }
-  .section-label { font-size: 11px; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
-  .section-label span { display: inline-block; width: 18px; height: 18px; background: var(--navy); color: var(--white); border-radius: 50%; font-size: 10px; text-align: center; line-height: 18px; font-weight: 700; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
-  .field { margin-bottom: 12px; }
-  .field:last-child { margin-bottom: 0; }
-  .field label { display: block; font-size: 13px; font-weight: 600; color: var(--gray-600); margin-bottom: 5px; }
-  input[type=text], input[type=date], input[type=number], select, textarea { width: 100%; border: 1.5px solid var(--gray-200); border-radius: var(--radius); padding: 9px 12px; font-size: 14px; font-family: 'Source Sans 3', sans-serif; color: var(--gray-800); background: var(--white); transition: border-color 0.15s; outline: none; }
-  input:focus, select:focus, textarea:focus { border-color: var(--blue); }
-  textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
-  .prefix-wrap { display: flex; }
-  .prefix { padding: 9px 12px; font-size: 14px; font-weight: 600; color: var(--gray-600); background: var(--gray-50); border: 1.5px solid var(--gray-200); border-right: none; border-radius: var(--radius) 0 0 var(--radius); white-space: nowrap; }
-  .prefix-wrap input { border-radius: 0 var(--radius) var(--radius) 0; }
-  .callout { border-radius: var(--radius); padding: 10px 14px; font-size: 13px; margin-bottom: 14px; border-left: 3px solid; display: flex; align-items: flex-start; gap: 8px; }
-  .callout-blue { background: var(--blue-bg); color: var(--blue-text); border-color: var(--blue); }
-  .empresa-block { background: var(--gray-50); border: 1px solid var(--gray-100); border-radius: var(--radius); padding: 12px; margin-top: 8px; }
-  .empresa-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
-  .empresa-row input[type=text] { flex: 1; margin: 0; }
-  .empresa-row input[type=checkbox] { width: 16px; height: 16px; cursor: pointer; accent-color: var(--blue); flex-shrink: 0; }
-  .lbl-check { font-size: 12px; color: var(--gray-600); white-space: nowrap; cursor: pointer; font-weight: 500; }
-  .remove-btn { background: none; border: none; cursor: pointer; color: var(--gray-400); font-size: 18px; line-height: 1; padding: 0 2px; transition: color 0.1s; flex-shrink: 0; }
-  .remove-btn:hover { color: var(--red-text); }
-  .add-emp-btn { font-size: 13px; font-weight: 600; cursor: pointer; color: var(--blue); background: none; border: none; padding: 4px 0; font-family: 'Source Sans 3', sans-serif; display: flex; align-items: center; gap: 4px; }
-  .add-emp-btn:hover { text-decoration: underline; }
-  .emp-summary { font-size: 12px; color: var(--gray-400); margin-top: 6px; font-weight: 500; }
-  .emp-summary.has-leads { color: var(--green-text); }
-  .star-row { display: flex; gap: 5px; margin-top: 6px; }
-  .star { font-size: 22px; cursor: pointer; color: var(--gray-200); transition: color 0.1s; user-select: none; }
-  .star:hover { color: var(--yellow-alt); }
-  .star.on { color: var(--yellow); }
-  .radio-group { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
-  .radio-group label { display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 14px; color: var(--gray-800); font-weight: 400; margin: 0; }
-  .radio-group input[type=radio] { accent-color: var(--blue); cursor: pointer; }
-  .roi-preview { background: var(--blue-bg); border: 1px solid rgba(26,86,219,0.15); border-radius: var(--radius); padding: 12px 14px; margin-top: 12px; }
-  .roi-preview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
-  .roi-preview-item { text-align: center; }
-  .roi-preview-val { font-size: 15px; font-weight: 700; color: var(--blue); }
-  .roi-preview-lbl { font-size: 11px; color: var(--gray-600); margin-top: 2px; line-height: 1.3; }
-  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border-radius: var(--radius); border: 1.5px solid var(--gray-200); font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Source Sans 3', sans-serif; background: var(--white); color: var(--gray-800); transition: all 0.15s; text-decoration: none; }
-  .btn:hover { background: var(--gray-50); border-color: var(--gray-400); }
-  .btn-primary { background: var(--navy); color: var(--white); border-color: var(--navy); }
-  .btn-primary:hover { background: var(--navy-mid); }
-  .btn-yellow { background: var(--yellow); color: var(--navy); border-color: var(--yellow); }
-  .btn-yellow:hover { background: var(--yellow-alt); border-color: var(--yellow-alt); }
-  .btn-sm { padding: 6px 14px; font-size: 12px; }
-  .alert { padding: 11px 14px; border-radius: var(--radius); font-size: 13px; font-weight: 500; margin-top: 14px; display: flex; align-items: center; gap: 8px; }
-  .alert-success { background: var(--green-bg); color: var(--green-text); border: 1px solid rgba(29,158,117,0.2); }
-  .alert-err { background: var(--red-bg); color: var(--red-text); border: 1px solid rgba(163,45,45,0.2); }
-  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 20px; letter-spacing: 0.03em; }
-  .badge-blue { background: var(--blue-bg); color: var(--blue-text); }
-  .badge-navy { background: var(--navy); color: var(--white); }
-  .event-card { background: var(--white); border: 1px solid var(--gray-100); border-radius: var(--radius-lg); margin-bottom: 12px; overflow: hidden; box-shadow: var(--shadow-sm); transition: box-shadow 0.15s; }
-  .event-card:hover { box-shadow: var(--shadow-md); }
-  .event-card-header { padding: 16px 18px; cursor: pointer; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-  .event-name { font-size: 15px; font-weight: 600; color: var(--navy); }
-  .event-meta { font-size: 12px; color: var(--gray-400); margin-top: 3px; }
-  .event-quick-stats { display: flex; gap: 16px; padding: 10px 18px 14px; border-top: 1px solid var(--gray-100); background: var(--gray-50); flex-wrap: wrap; }
-  .eq-stat { text-align: center; min-width: 52px; }
-  .eq-val { font-size: 16px; font-weight: 700; color: var(--gray-800); }
-  .eq-val.blue { color: var(--blue); }
-  .eq-val.green { color: var(--green); }
-  .eq-val.yellow { color: var(--yellow-alt); }
-  .eq-lbl { font-size: 11px; color: var(--gray-400); line-height: 1.3; }
-  .event-body { padding: 0 18px; max-height: 0; overflow: hidden; transition: max-height 0.35s cubic-bezier(.4,0,.2,1), padding 0.2s; }
-  .event-body.open { max-height: 800px; padding: 16px 18px; border-top: 1px solid var(--gray-100); }
-  .arrow-icon { font-size: 18px; color: var(--gray-400); transition: transform 0.2s; flex-shrink: 0; }
-  .arrow-icon.open { transform: rotate(90deg); }
-  .empresa-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 3px 10px; border-radius: 20px; margin: 2px; border: 1px solid var(--gray-200); color: var(--gray-600); background: var(--white); font-weight: 500; }
-  .empresa-pill.lead { background: var(--green-bg); color: var(--green-text); border-color: rgba(29,158,117,0.25); }
-  .empresa-pill.buk-source { border-style: dashed; }
-  .chart-wrap { position: relative; width: 100%; }
-  .empty-state { text-align: center; padding: 48px 20px; color: var(--gray-400); }
-  .empty-icon { font-size: 36px; margin-bottom: 12px; }
-  .empty-title { font-size: 16px; font-weight: 600; color: var(--gray-600); margin-bottom: 6px; }
-  .empty-sub { font-size: 14px; }
-  .footer { text-align: center; padding: 20px; font-size: 12px; color: var(--gray-400); }
-  .footer strong { color: var(--gray-600); }
-  @media (max-width: 640px) {
-    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
-    .roi-grid { grid-template-columns: repeat(2, 1fr); }
-    .grid2, .grid3 { grid-template-columns: 1fr; }
-    .roi-preview-grid { grid-template-columns: repeat(2, 1fr); }
-    .container { padding: 16px 14px 40px; }
-    .header-sub { display: none; }
-    .event-quick-stats { gap: 10px; }
-  }
-  @media (max-width: 400px) {
-    .metrics-grid { grid-template-columns: 1fr 1fr; }
-    .tab { font-size: 13px; padding: 7px 8px; }
-  }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Source Sans 3',sans-serif;background:#F7F8FA;color:#2E3347;min-height:100vh;font-size:15px;line-height:1.5}
+.hdr{background:#0D1B3E;padding:0 24px;display:flex;align-items:center;height:56px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.18)}
+.logo{width:28px;height:28px;background:#F9B82C;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#0D1B3E;letter-spacing:-0.5px;flex-shrink:0}
+.hdr-title{font-size:15px;font-weight:600;color:#fff;letter-spacing:.01em}
+.hdr-sep{color:rgba(255,255,255,0.2);margin:0 10px;font-size:18px}
+.hdr-sub{font-size:12px;color:rgba(255,255,255,0.45)}
+.hdr-badge{margin-left:auto;background:rgba(249,184,44,0.15);color:#F9B82C;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid rgba(249,184,44,0.3);letter-spacing:.04em;text-transform:uppercase}
+.wrap{max-width:900px;margin:0 auto;padding:28px 20px 60px}
+.tabs{display:flex;background:#fff;border-radius:12px;padding:4px;gap:2px;margin-bottom:24px;box-shadow:0 1px 3px rgba(13,27,62,0.08);border:1px solid #EEF0F4}
+.tab{flex:1;padding:8px 12px;border:none;background:transparent;border-radius:8px;font-family:'Source Sans 3',sans-serif;font-size:14px;font-weight:500;color:#5C6478;cursor:pointer;transition:all .15s;text-align:center}
+.tab:hover{background:#F7F8FA;color:#2E3347}
+.tab.active{background:#0D1B3E;color:#fff;box-shadow:0 1px 3px rgba(13,27,62,0.08)}
+.panel{display:none}
+.panel.on{display:block}
+.card{background:#fff;border-radius:12px;border:1px solid #EEF0F4;box-shadow:0 1px 3px rgba(13,27,62,0.08);padding:20px;margin-bottom:16px}
+.card-ttl{font-size:13px;font-weight:600;color:#5C6478;text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card-ttl::before{content:'';display:inline-block;width:3px;height:14px;background:#F9B82C;border-radius:2px}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.mc{background:#fff;border-radius:12px;border:1px solid #EEF0F4;padding:16px;box-shadow:0 1px 3px rgba(13,27,62,0.08)}
+.mc.hl{background:#0D1B3E;border-color:#0D1B3E}
+.mc-lbl{font-size:12px;color:#9AA3B8;font-weight:500;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+.mc.hl .mc-lbl{color:rgba(255,255,255,0.55)}
+.mc-val{font-size:26px;font-weight:700;color:#0D1B3E;line-height:1}
+.mc.hl .mc-val{color:#F9B82C}
+.mc-sub{font-size:11px;color:#9AA3B8;margin-top:4px}
+.mc.hl .mc-sub{color:rgba(255,255,255,0.4)}
+.roi-g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rc{background:#F7F8FA;border:1px solid #EEF0F4;border-radius:8px;padding:12px 14px;text-align:center}
+.rv{font-size:16px;font-weight:700;color:#1A56DB}
+.rv.g{color:#1D9E75}
+.rl{font-size:11px;color:#9AA3B8;margin-top:3px;line-height:1.3}
+.sec{padding:18px 0;border-top:1px solid #EEF0F4}
+.sec:first-child{border-top:none;padding-top:0}
+.sec-lbl{font-size:11px;font-weight:700;color:#9AA3B8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.sec-lbl span{width:18px;height:18px;background:#0D1B3E;color:#fff;border-radius:50%;font-size:10px;text-align:center;line-height:18px;font-weight:700;flex-shrink:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fld{margin-bottom:12px}
+.fld:last-child{margin-bottom:0}
+.fld label{display:block;font-size:13px;font-weight:600;color:#5C6478;margin-bottom:5px}
+input[type=text],input[type=date],input[type=number],textarea{width:100%;border:1.5px solid #D8DCE6;border-radius:8px;padding:9px 12px;font-size:14px;font-family:'Source Sans 3',sans-serif;color:#2E3347;background:#fff;transition:border-color .15s;outline:none}
+input:focus,textarea:focus{border-color:#1A56DB}
+textarea{resize:vertical;min-height:70px;line-height:1.5}
+.pw{display:flex}
+.pfx{padding:9px 12px;font-size:14px;font-weight:600;color:#5C6478;background:#F7F8FA;border:1.5px solid #D8DCE6;border-right:none;border-radius:8px 0 0 8px;white-space:nowrap}
+.pw input{border-radius:0 8px 8px 0}
+.callout{background:#EBF1FD;border-left:3px solid #1A56DB;border-radius:0 8px 8px 0;padding:10px 14px;font-size:13px;color:#1A56DB;margin-bottom:14px;display:flex;align-items:flex-start;gap:8px}
+.emp-blk{background:#F7F8FA;border:1px solid #EEF0F4;border-radius:8px;padding:12px;margin-top:8px}
+.er{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.er input[type=text]{flex:2;margin:0}
+.er input[type=number]{width:60px;flex:none;text-align:center;padding:9px 6px}
+.er input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:#1A56DB;flex-shrink:0}
+.er-lbl{font-size:12px;color:#5C6478;white-space:nowrap;cursor:pointer;font-weight:500}
+.rm{background:none;border:none;cursor:pointer;color:#9AA3B8;font-size:18px;line-height:1;padding:0 2px;transition:color .1s;flex-shrink:0}
+.rm:hover{color:#A32D2D}
+.add-btn{font-size:13px;font-weight:600;cursor:pointer;color:#1A56DB;background:none;border:none;padding:4px 0;font-family:'Source Sans 3',sans-serif}
+.add-btn:hover{text-decoration:underline}
+.emp-sum{font-size:12px;color:#9AA3B8;margin-top:6px;font-weight:500}
+.emp-sum.ok{color:#0F6E56}
+.star-row{display:flex;gap:5px;margin-top:6px}
+.star{font-size:22px;cursor:pointer;color:#D8DCE6;transition:color .1s;user-select:none}
+.star:hover{color:#F5A623}
+.star.on{color:#F9B82C}
+.rg{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.rg label{display:flex;align-items:center;gap:5px;cursor:pointer;font-size:14px;color:#2E3347;margin:0}
+.rg input[type=radio]{accent-color:#1A56DB;cursor:pointer}
+.roi-prev{background:#EBF1FD;border:1px solid rgba(26,86,219,0.15);border-radius:8px;padding:12px 14px;margin-top:12px}
+.rp-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.rpi{text-align:center}
+.rpv{font-size:15px;font-weight:700;color:#1A56DB}
+.rpl{font-size:11px;color:#5C6478;margin-top:2px;line-height:1.3}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:8px;border:1.5px solid #D8DCE6;font-size:14px;font-weight:600;cursor:pointer;font-family:'Source Sans 3',sans-serif;background:#fff;color:#2E3347;transition:all .15s}
+.btn:hover{background:#F7F8FA;border-color:#9AA3B8}
+.btn-p{background:#0D1B3E;color:#fff;border-color:#0D1B3E}
+.btn-p:hover{background:#1A2441}
+.btn-y{background:#F9B82C;color:#0D1B3E;border-color:#F9B82C;font-size:12px;padding:6px 14px}
+.btn-y:hover{background:#F5A623;border-color:#F5A623}
+.alert{padding:11px 14px;border-radius:8px;font-size:13px;font-weight:500;margin-top:14px;display:flex;align-items:center;gap:8px}
+.alert-s{background:#E6F7F2;color:#0F6E56;border:1px solid rgba(29,158,117,0.2)}
+.alert-e{background:#FDECEC;color:#A32D2D;border:1px solid rgba(163,45,45,0.2)}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;background:#EBF1FD;color:#1A56DB}
+.ev-card{background:#fff;border:1px solid #EEF0F4;border-radius:12px;margin-bottom:12px;overflow:hidden;box-shadow:0 1px 3px rgba(13,27,62,0.08);transition:box-shadow .15s}
+.ev-card:hover{box-shadow:0 4px 16px rgba(13,27,62,0.10)}
+.ev-hdr{padding:16px 18px;cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ev-name{font-size:15px;font-weight:600;color:#0D1B3E}
+.ev-meta{font-size:12px;color:#9AA3B8;margin-top:3px}
+.ev-qs{display:flex;gap:16px;padding:10px 18px 14px;border-top:1px solid #EEF0F4;background:#F7F8FA;flex-wrap:wrap}
+.qs{text-align:center;min-width:52px}
+.qv{font-size:16px;font-weight:700;color:#2E3347}
+.qv.bl{color:#1A56DB}.qv.gr{color:#1D9E75}.qv.yw{color:#F5A623}
+.ql{font-size:11px;color:#9AA3B8;line-height:1.3}
+.ev-body{padding:0 18px;max-height:0;overflow:hidden;transition:max-height .35s cubic-bezier(.4,0,.2,1),padding .2s}
+.ev-body.open{max-height:800px;padding:16px 18px;border-top:1px solid #EEF0F4}
+.arr{font-size:18px;color:#9AA3B8;transition:transform .2s;flex-shrink:0}
+.arr.open{transform:rotate(90deg)}
+.pill{display:inline-flex;align-items:center;gap:3px;font-size:12px;padding:3px 10px;border-radius:20px;margin:2px;border:1px solid #D8DCE6;color:#5C6478;background:#fff;font-weight:500}
+.pill.lead{background:#E6F7F2;color:#0F6E56;border-color:rgba(29,158,117,0.25)}
+.pill.bk{border-style:dashed}
+.chart-wrap{position:relative;width:100%}
+.empty{text-align:center;padding:48px 20px;color:#9AA3B8}
+.empty-ic{font-size:36px;margin-bottom:12px}
+.empty-t{font-size:16px;font-weight:600;color:#5C6478;margin-bottom:6px}
+.hline{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.footer{text-align:center;padding:20px;font-size:12px;color:#9AA3B8}
+.footer strong{color:#5C6478}
+@media(max-width:640px){.mgrid{grid-template-columns:repeat(2,1fr)}.roi-g{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}.rp-g{grid-template-columns:repeat(2,1fr)}.wrap{padding:16px 14px 40px}.hdr-sub{display:none}.ev-qs{gap:10px}}
+@media(max-width:400px){.mgrid{grid-template-columns:1fr 1fr}.tab{font-size:13px;padding:7px 8px}}
 </style>
 </head>
 <body>
 
-<header class="header">
-  <div class="header-logo">
-    <div class="logo-mark">B</div>
-    <span class="header-title">Buk</span>
-    <span class="header-sep">|</span>
-    <span class="header-title">Desayunitos ERP</span>
-    <span class="header-sub">Partnerships</span>
-  </div>
-  <div class="header-badge">Interno</div>
+<header class="hdr">
+  <div class="logo">B</div>
+  <span class="hdr-title">Buk</span>
+  <span class="hdr-sep">|</span>
+  <span class="hdr-title">Desayunitos ERP</span>
+  <span class="hdr-sub">Partnerships</span>
+  <div class="hdr-badge">Interno</div>
 </header>
 
-<div class="container">
-  <div class="tab-bar">
-    <button class="tab active" onclick="switchTab('resumen')">Resumen</button>
-    <button class="tab" onclick="switchTab('nuevo')">+ Nuevo evento</button>
-    <button class="tab" onclick="switchTab('historial')">Eventos</button>
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="show('res',this)">Resumen</button>
+    <button class="tab" onclick="show('new',this)">+ Nuevo evento</button>
+    <button class="tab" onclick="show('his',this)">Eventos</button>
   </div>
 
-  <div id="tab-resumen">
-    <div class="metrics-grid" id="metrics-grid"></div>
-    <div class="card" id="roi-resumen" style="display:none;">
-      <div
+  <div id="p-res" class="panel on">
+    <div class="mgrid" id="mgrid"></div>
+    <div class="card" id="roi-card" style="display:none">
+      <div class="card-ttl">ROI acumulado</div>
+      <div class="roi-g" id="roi-inner"></div>
+    </div>
+    <div class="card" id="chart-area"></div>
+  </div>
+
+  <div id="p-new" class="panel">
+    <div class="card">
+      <div class="callout">
+        <span style="font-size:16px;flex-shrink:0">☕</span>
+        <span>La unidad de medida es la <strong>empresa</strong>, no la persona. Registra cada empresa aunque vengan varios contactos de ella.</span>
+      </div>
+
+      <div class="sec">
+        <div class="sec-lbl"><span>1</span> Información general</div>
+        <div class="g2">
+          <div class="fld"><label>Fecha del evento</label><input type="date" id="f-fecha"></div>
+          <div class="fld"><label>Partner organizador</label><input type="text" id="f-partner" placeholder="Ej: Oracle NetSuite, Parrotfy..."></div>
+        </div>
+        <div class="fld"><label>Temática / speaker</label><input type="text" id="f-tema" placeholder="Ej: Integración ERP-Buk para cierre de mes"></div>
+        <div class="fld"><label>Lugar</label><input type="text" id="f-lugar" placeholder="Ej: Oficina Buk Las Condes"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-lbl"><span>2</span> Costo del evento</div>
+        <p style="font-size:13px;color:#9AA3B8;margin-bottom:12px">Ingresa el aporte de cada parte. El ROI se calcula automáticamente.</p>
+        <div class="g2">
+          <div class="fld"><label>Aporte Buk (CLP)</label><div class="pw"><span class="pfx">$</span><input type="number" id="f-cb" min="0" placeholder="0" oninput="roiPrev()"></div></div>
+          <div class="fld"><label>Aporte partner (CLP)</label><div class="pw"><span class="pfx">$</span><input type="number" id="f-cp" min="0" placeholder="0" oninput="roiPrev()"></div></div>
+        </div>
+        <div id="roi-prev"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-lbl"><span>3</span> Empresas invitadas por el partner</div>
+        <div class="emp-blk"><div id="ep"></div><button class="add-btn" onclick="addE('p')">＋ agregar empresa</button></div>
+        <div class="emp-sum" id="sum-p"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-lbl"><span>4</span> Empresas invitadas por Buk</div>
+        <div class="emp-blk"><div id="eb"></div><button class="add-btn" onclick="addE('b')">＋ agregar empresa</button></div>
+        <div class="emp-sum" id="sum-b"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-lbl"><span>5</span> Leads generados</div>
+        <div class="g2">
+          <div class="fld"><label>Con reunión realizada</label><input type="number" id="f-reu" min="0" max="20" value="0"></div>
+          <div class="fld"><label>Agendados (por realizar)</label><input type="number" id="f-ag" min="0" max="20" value="0"></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-lbl"><span>6</span> Calidad del evento</div>
+        <div class="fld">
+          <label>Calificación general</label>
+          <div class="star-row" id="stars">
+            <span class="star" onclick="setStar(1)">★</span>
+            <span class="star" onclick="setStar(2)">★</span>
+            <span class="star" onclick="setStar(3)">★</span>
+            <span class="star" onclick="setStar(4)">★</span>
+            <span class="star" onclick="setStar(5)">★</span>
+          </div>
+        </div>
+        <div class="fld">
+          <label>¿El partner invitó empresas adecuadas?</label>
+          <div class="rg">
+            <label><input type="radio" name="adec" value="si"> Sí</label>
+            <label><input type="radio" name="adec" value="parcial"> Parcialmente</label>
+            <label><input type="radio" name="adec" value="no"> No</label>
+          </div>
+        </div>
+        <div class="fld">
+          <label>Notas y aprendizajes</label>
+          <textarea id="f-notas" placeholder="Ej: Rubro retail muy interesado. Partner trajo 2 contactos de la misma empresa — recordarle el criterio para el próximo evento."></textarea>
+        </div>
+      </div>
+
+      <div id="f-alert"></div>
+      <div style="display:flex;gap:10px;margin-top:4px">
+        <button class="btn btn-p" onclick="save()">Guardar evento</button>
+        <button class="btn" onclick="resetForm()">Limpiar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="p-his" class="panel">
+    <div class="hline">
+      <h2 style="font-size:17px;font-weight:700;color:#0D1B3E">Eventos registrados</h2>
+      <button class="btn btn-y" onclick="exportCSV()">Exportar CSV</button>
+    </div>
+    <div id="his-list"></div>
+  </div>
+</div>
+
+<div class="footer"><strong>Buk</strong> · Equipo ERP Partnerships · Solo para uso interno</div>
+
+<script>
+let ev = JSON.parse(localStorage.getItem('desayunitos_buk') || '[]');
+let sv = 0, ep = [], eb = [];
+
+function fmt(n) { return !n || isNaN(n) ? '—' : '$' + Math.round(n).toLocaleString('es-CL'); }
+function fdate(s) { return s ? new Date(s + 'T12:00:00').toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; }
+function calcROI(cb, cp, emps) {
+  const t = (cb || 0) + (cp || 0), l = emps.filter(e => e.lead).length, n = emps.length;
+  return { t, cxe: n > 0 && t > 0 ? t / n : null, cxl: l > 0 && t > 0 ? t / l : null, cxb: l > 0 && cb > 0 ? cb / l : null };
+}
+
+function show(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('p-' + id).classList.add('on');
+  btn.classList.add('active');
+  if (id === 'res') renderRes();
+  if (id === 'his') renderHis();
+  if (id === 'new') resetForm();
+}
+
+function setStar(v) { sv = v; document.querySelectorAll('.star').forEach((s, i) => s.classList.toggle('on', i < v)); }
+
+function addE(t) { (t === 'p' ? ep : eb).push({ n: '', p: 1, lead: false }); renderEmp(); }
+function remE(t, i) { const a = t === 'p' ? ep : eb; if (a.length > 1) a.splice(i, 1); renderEmp(); }
+function upE(t, i, k, v) { (t === 'p' ? ep : eb)[i][k] = v; updSum(t); roiPrev(); }
+
+function updSum(t) {
+  const a = t === 'p' ? ep : eb, leads = a.filter(e => e.lead).length, pers = a.reduce((s, e) => s + (e.p || 1), 0);
+  const el = document.getElementById('sum-' + t);
+  el.className = 'emp-sum' + (leads > 0 ? ' ok' : '');
+  el.textContent = leads > 0
+    ? `✓ ${leads} de ${a.length} empresa${a.length !== 1 ? 's' : ''} generaron lead · ${pers} persona${pers !== 1 ? 's' : ''} en total`
+    : `${a.length} empresa${a.length !== 1 ? 's' : ''} · ${pers} persona${pers !== 1 ? 's' : ''} — sin leads aún`;
+}
+
+function renderEmp() {
+  ['p', 'b'].forEach(t => {
+    const a = t === 'p' ? ep : eb;
+    document.getElementById('e' + t).innerHTML = a.map((e, i) => `
+      <div class="er">
+        <input type="text" placeholder="Nombre empresa ${i + 1}" value="${e.n.replace(/"/g, '&quot;')}" oninput="upE('${t}',${i},'n',this.value)" style="flex:2">
+        <input type="number" min="1" max="20" value="${e.p || 1}" title="Personas de esta empresa" oninput="upE('${t}',${i},'p',parseInt(this.value)||1)" style="width:60px;flex:none;text-align:center;padding:9px 6px">
+        <span style="font-size:11px;color:#9AA3B8;white-space:nowrap">pers.</span>
+        <input type="checkbox" id="ck-${t}-${i}" ${e.lead ? 'checked' : ''} onchange="upE('${t}',${i},'lead',this.checked)">
+        <label for="ck-${t}-${i}" class="er-lbl">lead</label>
+        <button class="rm" onclick="remE('${t}',${i})" title="Eliminar">×</button>
+      </div>`).join('');
+    updSum(t);
+  });
+  roiPrev();
+}
+
+function roiPrev() {
+  const cb = parseFloat(document.getElementById('f-cb').value) || 0;
+  const cp = parseFloat(document.getElementById('f-cp').value) || 0;
+  const r = calcROI(cb, cp, [...ep, ...eb]);
+  if (!r.t) { document.getElementById('roi-prev').innerHTML = ''; return; }
+  document.getElementById('roi-prev').innerHTML = `
+    <div class="roi-prev">
+      <div style="font-size:12px;font-weight:600;color:#1A56DB;margin-bottom:6px">Vista previa del ROI</div>
+      <div class="rp-g">
+        <div class="rpi"><div class="rpv">${fmt(r.t)}</div><div class="rpl">Costo total</div></div>
+        <div class="rpi"><div class="rpv">${r.cxe ? fmt(r.cxe) : '—'}</div><div class="rpl">Por empresa presente</div></div>
+        <div class="rpi"><div class="rpv" style="color:#1D9E75">${r.cxl ? fmt(r.cxl) : '—'}</div><div class="rpl">Por lead generado</div></div>
+      </div>
+      <div style="font-size:11px;color:#9AA3B8;margin-top:6px">Buk: ${fmt(cb)} · Partner: ${fmt(cp)}</div>
+    </div>`;
+}
+
+function resetForm() {
+  ep = [{ n: '', p: 1, lead: false }]; eb = [{ n: '', p: 1, lead: false }]; renderEmp();
+  ['f-fecha', 'f-tema', 'f-lugar', 'f-notas', 'f-partner', 'f-cb', 'f-cp'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  document.getElementById('f-reu').value = 0; document.getElementById('f-ag').value = 0;
+  sv = 0; document.querySelectorAll('.star').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('input[name="adec"]').forEach(r => r.checked = false);
+  document.getElementById('f-alert').innerHTML = ''; document.getElementById('roi-prev').innerHTML = '';
+}
+
+function save() {
+  const fecha = document.getElementById('f-fecha').value;
+  const partner = document.getElementById('f-partner').value.trim();
+  const tema = document.getElementById('f-tema').value.trim();
+  if (!fecha || !partner || !tema) { document.getElementById('f-alert').innerHTML = '<div class="alert alert-e">⚠️ Completa fecha, partner y temática antes de guardar.</div>'; return; }
+  ev.unshift({
+    id: Date.now(), fecha, partner, tema,
+    lugar: document.getElementById('f-lugar').value.trim(),
+    cb: parseFloat(document.getElementById('f-cb').value) || 0,
+    cp: parseFloat(document.getElementById('f-cp').value) || 0,
+    emps: [...ep.map(e => ({ ...e, src: 'p' })), ...eb.map(e => ({ ...e, src: 'b' }))],
+    reu: parseInt(document.getElementById('f-reu').value) || 0,
+    ag: parseInt(document.getElementById('f-ag').value) || 0,
+    cal: sv, adec: document.querySelector('input[name="adec"]:checked')?.value || '',
+    notas: document.getElementById('f-notas').value.trim()
+  });
+  localStorage.setItem('desayunitos_buk', JSON.stringify(ev));
+  document.getElementById('f-alert').innerHTML = '<div class="alert alert-s">✓ Evento guardado correctamente.</div>';
+  setTimeout(() => { document.querySelectorAll('.tab')[2].click(); }, 800);
+}
+
+function renderRes() {
+  const te = ev.length,
+    tE = ev.reduce((s, e) => (e.emps || []).length + s, 0),
+    tP = ev.reduce((s, e) => (e.emps || []).reduce((a, x) => a + (x.p || 1), 0) + s, 0),
+    tL = ev.reduce((s, e) => (e.emps || []).filter(x => x.lead).length + s, 0),
+    cv = tE > 0 ? Math.round(tL / tE * 100) : 0;
+  document.getElementById('mgrid').innerHTML = `
+    <div class="mc"><div class="mc-lbl">Eventos</div><div class="mc-val">${te}</div><div class="mc-sub">desayunitos realizados</div></div>
+    <div class="mc"><div class="mc-lbl">Empresas únicas</div><div class="mc-val">${tE}</div><div class="mc-sub">${tP} personas en total</div></div>
+    <div class="mc hl"><div class="mc-lbl">Leads generados</div><div class="mc-val">${tL}</div><div class="mc-sub">empresa → lead</div></div>
+    <div class="mc"><div class="mc-lbl">Conversión</div><div class="mc-val">${cv}%</div><div class="mc-sub">empresa → lead</div></div>`;
+
+  const tC = ev.reduce((s, e) => (e.cb || 0) + (e.cp || 0) + s, 0),
+    tB = ev.reduce((s, e) => (e.cb || 0) + s, 0),
+    cxl = tL > 0 && tC > 0 ? tC / tL : null,
+    cxb = tL > 0 && tB > 0 ? tB / tL : null;
+  if (tC > 0) {
+    document.getElementById('roi-card').style.display = 'block';
+    document.getElementById('roi-inner').innerHTML = `
+      <div class="rc"><div class="rv">${fmt(tC)}</div><div class="rl">Inversión total (ambas partes)</div></div>
+      <div class="rc"><div class="rv">${fmt(tB)}</div><div class="rl">Inversión Buk</div></div>
+      <div class="rc"><div class="rv g">${cxl ? fmt(cxl) : '—'}</div><div class="rl">Costo por lead (total)</div></div>
+      <div class="rc"><div class="rv g">${cxb ? fmt(cxb) : '—'}</div><div class="rl">Costo por lead (solo Buk)</div></div>
+      <div class="rc"><div class="rv">${te > 0 ? fmt(tB / te) : '—'}</div><div class="rl">Costo Buk por evento</div></div>
+      <div class="rc"><div class="rv">${tE > 0 ? fmt(tC / tE) : '—'}</div><div class="rl">Costo por empresa presente</div></div>`;
+  }
+
+  const ca = document.getElementById('chart-area');
+  if (!ev.length) { ca.innerHTML = '<div class="empty"><div class="empty-ic">☕</div><div class="empty-t">Sin eventos aún</div><div style="font-size:14px">Registra el primer desayunito para ver las métricas.</div></div>'; return; }
+
+  const bp = {};
+  ev.forEach(e => {
+    if (!bp[e.partner]) bp[e.partner] = { e: 0, l: 0 };
+    bp[e.partner].e += (e.emps || []).length;
+    bp[e.partner].l += (e.emps || []).filter(x => x.lead).length;
+  });
+  const lbs = Object.keys(bp), ld = lbs.map(l => bp[l].l), ed = lbs.map(l => bp[l].e);
+  const h = Math.max(lbs.length * 52 + 80, 160);
+  ca.innerHTML = `
+    <div class="card-ttl">Empresas invitadas vs leads por partner</div>
+    <div style="display:flex;gap:18px;margin-bottom:10px;font-size:12px;color:#9AA3B8">
+      <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:#1A56DB;display:inline-block"></span>Leads generados</span>
+      <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:#D8DCE6;display:inline-block"></span>Empresas invitadas</span>
+    </div>
+    <div class="chart-wrap" style="height:${h}px"><canvas id="ch" role="img" aria-label="Empresas vs leads por partner">${lbs.map((l, i) => l + ': ' + ld[i] + ' leads de ' + ed[i] + ' empresas').join('; ')}</canvas></div>`;
+
+  setTimeout(() => {
+    const ctx = document.getElementById('ch');
+    if (!ctx || !window.Chart) return;
+    new Chart(ctx, {
+      type: 'bar',
+      data: { labels: lbs, datasets: [{ label: 'Leads', data: ld, backgroundColor: '#1A56DB', borderRadius: 5 }, { label: 'Empresas', data: ed, backgroundColor: '#D8DCE6', borderRadius: 5 }] },
+      options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { stepSize: 1, font: { size: 11, family: "'Source Sans 3'" } }, grid: { color: '#EEF0F4' } }, y: { ticks: { font: { size: 12, family: "'Source Sans 3'" } }, grid: { display: false } } } }
+    });
+  }, 100);
+}
+
+function renderHis() {
+  const el = document.getElementById('his-list');
+  if (!ev.length) { el.innerHTML = '<div class="empty"><div class="empty-ic">📋</div><div class="empty-t">Sin eventos registrados</div><div style="font-size:14px">Los eventos aparecerán aquí una vez que los registres.</div></div>'; return; }
+  el.innerHTML = ev.map((e, idx) => {
+    const emps = e.emps || [], tE = emps.length, tL = emps.filter(x => x.lead).length, cv = tE > 0 ? Math.round(tL / tE * 100) : 0;
+    const fp = emps.filter(x => x.src === 'p'), fb = emps.filter(x => x.src === 'b');
+    const tP = emps.reduce((s, x) => s + (x.p || 1), 0), ppP = fp.reduce((s, x) => s + (x.p || 1), 0), ppB = fb.reduce((s, x) => s + (x.p || 1), 0);
+    const cT = (e.cb || 0) + (e.cp || 0), r = calcROI(e.cb, e.cp, emps);
+    const st = e.cal > 0 ? '★'.repeat(e.cal) + '☆'.repeat(5 - e.cal) : '—';
+    const pills = [
+      ...fp.map(x => `<span class="pill${x.lead ? ' lead' : ''}">${x.n || '(sin nombre)'} <strong>${x.p || 1}p</strong>${x.lead ? ' ✓' : ''}</span>`),
+      ...fb.map(x => `<span class="pill bk${x.lead ? ' lead' : ''}">${x.n || '(sin nombre)'} <strong>${x.p || 1}p</strong>${x.lead ? ' ✓' : ''}</span>`)
+    ].join('');
+    return `<div class="ev-card">
+      <div class="ev-hdr" onclick="tog(${idx})">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+            <span class="ev-name">${e.tema || '(sin tema)'}</span>
+            <span class="badge">${e.partner}</span>
+          </div>
+          <div class="ev-meta">${fdate(e.fecha)}${e.lugar ? ' · ' + e.lugar : ''}</div>
+        </div>
+        <span class="arr" id="arr-${idx}">›</span>
+      </div>
+      <div class="ev-qs">
+        <div class="qs"><div class="qv">${tE}</div><div class="ql">empresas únicas</div></div>
+        <div class="qs"><div class="qv">${tP}</div><div class="ql">personas totales</div></div>
+        <div class="qs"><div class="qv bl">${tL}</div><div class="ql">leads</div></div>
+        <div class="qs"><div class="qv">${cv}%</div><div class="ql">conversión</div></div>
+        <div class="qs"><div class="qv">${cT > 0 ? fmt(cT) : '—'}</div><div class="ql">costo total</div></div>
+        <div class="qs"><div class="qv gr">${r.cxl ? fmt(r.cxl) : '—'}</div><div class="ql">$/lead</div></div>
+        <div class="qs"><div class="qv">${e.reu || 0}</div><div class="ql">reu realizada</div></div>
+        <div class="qs"><div class="qv yw" style="font-size:13px">${st}</div><div class="ql">calidad</div></div>
+      </div>
+      <div class="ev-body" id="det-${idx}">
+        <div style="margin-bottom:12px">
+          <div style="font-size:11px;font-weight:700;color:#9AA3B8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Empresas · verde = lead · borde punteado = Buk · número = personas</div>
+          <div>${pills || '<span style="font-size:13px;color:#9AA3B8">Sin empresas registradas</span>'}</div>
+        </div>
+        <div class="g2" style="margin-bottom:8px;font-size:13px;color:#5C6478">
+          <div>Partner: <strong>${fp.length} emp · ${ppP} pers. · ${fp.filter(x => x.lead).length} leads</strong></div>
+          <div>Buk: <strong>${fb.length} emp · ${ppB} pers. · ${fb.filter(x => x.lead).length} leads</strong></div>
+        </div>
+        <div style="font-size:13px;color:#5C6478;margin-bottom:12px">Total: <strong>${tP} personas</strong> de <strong>${tE} empresas</strong></div>
+        ${cT > 0 ? `<div class="roi-g" style="margin-bottom:12px">
+          <div class="rc"><div class="rv">${fmt(e.cb)}</div><div class="rl">Aporte Buk</div></div>
+          <div class="rc"><div class="rv">${fmt(e.cp)}</div><div class="rl">Aporte partner</div></div>
+          <div class="rc"><div class="rv g">${r.cxl ? fmt(r.cxl) : '—'}</div><div class="rl">Costo/lead total</div></div>
+          <div class="rc"><div class="rv g">${r.cxb ? fmt(r.cxb) : '—'}</div><div class="rl">Costo/lead Buk</div></div>
+          <div class="rc"><div class="rv">${r.cxe ? fmt(r.cxe) : '—'}</div><div class="rl">Costo/empresa</div></div>
+        </div>` : ''}
+        ${e.adec ? `<div style="font-size:13px;color:#5C6478;margin-bottom:8px">¿Empresas adecuadas? <strong>${e.adec === 'si' ? 'Sí' : e.adec === 'parcial' ? 'Parcialmente' : 'No'}</strong></div>` : ''}
+        ${e.notas ? `<div style="font-size:13px;color:#5C6478;background:#F7F8FA;padding:10px 12px;border-radius:8px;border-left:3px solid #F9B82C">${e.notas}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function tog(idx) {
+  const b = document.getElementById('det-' + idx), a = document.getElementById('arr-' + idx);
+  const o = b.classList.toggle('open'); a.classList.toggle('open', o);
+}
+
+function exportCSV() {
+  if (!ev.length) { alert('Sin eventos para exportar.'); return; }
+  const rows = [['Fecha', 'Partner', 'Tema', 'Lugar', 'Empresas únicas', 'Personas totales', 'Leads', 'Conversión %', 'Reu realizada', 'Costo Buk', 'Costo Partner', 'Costo Total', '$/Lead Total', '$/Lead Buk', 'Calidad', '¿Empresas adecuadas?', 'Notas']];
+  ev.forEach(e => {
+    const emps = e.emps || [], l = emps.filter(x => x.lead).length, p = emps.reduce((s, x) => s + (x.p || 1), 0);
+    const cT = (e.cb || 0) + (e.cp || 0), r = calcROI(e.cb, e.cp, emps);
+    rows.push([e.fecha, e.partner, e.tema, e.lugar, emps.length, p, l, emps.length > 0 ? Math.round(l / emps.length * 100) + '%' : '0%', e.reu || 0, e.cb || 0, e.cp || 0, cT, r.cxl ? Math.round(r.cxl) : '', r.cxb ? Math.round(r.cxb) : '', e.cal || '', e.adec === 'si' ? 'Sí' : e.adec === 'parcial' ? 'Parcialmente' : e.adec === 'no' ? 'No' : '', (e.notas || '').replace(/\n/g, ' ')]);
+  });
+  const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = 'desayunitos_erp_' + new Date().toISOString().slice(0, 10) + '.csv';
+  a.click();
+}
+
+resetForm();
+renderRes();
+</script>
+</body>
+</html>
